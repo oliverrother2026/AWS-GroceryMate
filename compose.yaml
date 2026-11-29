@@ -2,7 +2,7 @@ name: grocerymate-docker
 
 services:
   app:
-    image: grocerymate:1.0
+    image: grocerymate:2.0
     build: .
     container_name: grocerymate-app
     ports:
