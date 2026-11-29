@@ -197,7 +197,12 @@ def create_app():
     """
     Creates and configures the Flask app.
     """
-    fetch_frontend()
+    if DEPLOYMENT_ENV == "docker":
+        if not os.path.isfile(os.path.join(FRONTEND_BUILD_PATH, "index.html")):
+            raise RuntimeError("Docker frontend build is missing.")
+        print("Using bundled Docker frontend")
+    else:
+        fetch_frontend()
 
     app = Flask(__name__,
                 static_folder=os.path.join(FRONTEND_BUILD_PATH, "static"),

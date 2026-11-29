@@ -1,0 +1,15 @@
+.git
+**/.idea
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+**/.env
+**/.env.*
+**/*.bak
+**/*~
+**/logs
+**/db_backup
+**/node_modules
+*.zip
