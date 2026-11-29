@@ -23,7 +23,12 @@ DEPLOYMENT_ENV = os.getenv("DEPLOYMENT_ENV", "local")
 GITHUB_USERNAME = "AlejandroRomanIbanez"
 REPO_NAME = "AWS_grocery"
 FRONTEND_BUILD_ZIP = "frontend-build.zip"
-FRONTEND_BUILD_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../frontend/build"))
+IS_BEANSTALK = os.path.abspath(__file__).startswith("/var/app/")
+
+if IS_BEANSTALK:
+    FRONTEND_BUILD_PATH = "/tmp/grocerymate/frontend/build"
+else:
+    FRONTEND_BUILD_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../frontend/build"))
 TMP_ZIP_PATH = os.path.join(tempfile.gettempdir(), "frontend-build.zip")
 GITHUB_RELEASE_URL = f"https://github.com/{GITHUB_USERNAME}/{REPO_NAME}/releases/latest/download/{FRONTEND_BUILD_ZIP}"
 
@@ -53,7 +58,7 @@ class Config:
         return not cls.is_rds()
 
     SQLALCHEMY_DATABASE_URI = POSTGRES_URI
-    print(f"Using Database: {SQLALCHEMY_DATABASE_URI}")
+    print("Database configured")
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
@@ -67,7 +72,7 @@ def detect_environment():
         print("Running in Local Docker PostgreSQL")
     else:
         print("Could not detect database environment. Set POSTGRES_URI manually.")
-    print(f"Using Database: {Config.SQLALCHEMY_DATABASE_URI}")
+    print("Database connection configured")
 
 
 detect_environment()
@@ -195,8 +200,8 @@ def create_app():
     fetch_frontend()
 
     app = Flask(__name__,
-                static_folder="../../frontend/build/static",
-                template_folder=os.path.join(os.path.dirname(__file__), "../../frontend/build"))
+                static_folder=os.path.join(FRONTEND_BUILD_PATH, "static"),
+                template_folder=FRONTEND_BUILD_PATH)
     CORS(app, resources={r"/*": {"origins": "*"}})
     app.config.from_object(Config)
 
@@ -249,6 +254,10 @@ def setup_logging(app):
     Set up logging to a file, creating the log file if it doesn't exist.
     Logs will rotate when they reach a certain size.
     """
+    if IS_BEANSTALK:
+        app.logger.setLevel(logging.INFO)
+        return
+
     if not os.path.exists('logs'):
         os.mkdir('logs')
 
