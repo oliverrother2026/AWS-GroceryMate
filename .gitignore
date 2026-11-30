@@ -5,3 +5,30 @@ frontend/src/config.js~
 venv/
 
 .env.docker
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# Local AWS deployment configurations
+deployment/docker/ecs-app-task.json
+deployment/docker/ecs-seed-task.json
+deployment/docker/ecs-verify-task.json
+deployment/docker/seed.sql
+
+# Local backups and build archives
+*.bak
+*.zip
+*~
+.DS_Store
+
+# Python virtual environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# IDE configuration
+.idea/
