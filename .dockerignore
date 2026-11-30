@@ -15,3 +15,11 @@
 *.zip
 
 frontend/build
+
+# Exclude database dumps and deployment files
+**/*.sql
+deployment/
+
+# Exclude existing user avatars
+backend/avatar/*
+!backend/avatar/user_default.png

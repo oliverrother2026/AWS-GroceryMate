@@ -96,7 +96,7 @@ const useUserInfo = () => {
   }
 
   // Default avatar through backend proxy
-  return `${process.env.REACT_APP_BACKEND_SERVER}/api/me/avatar/user_default.png`;
+  return `${API_BASE_URL}/api/me/avatar/user_default.png`;
 };
   return {
     username,

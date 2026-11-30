@@ -58,6 +58,14 @@ class Config:
         return not cls.is_rds()
 
     SQLALCHEMY_DATABASE_URI = POSTGRES_URI
+
+    if DEPLOYMENT_ENV == "docker" and "rds.amazonaws.com" in POSTGRES_URI:
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            "connect_args": {
+                "sslmode": "verify-full",
+                "sslrootcert": "/app/backend/certs/rds-ca-bundle.pem"
+            }
+        }
     print("Database configured")
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -234,6 +242,9 @@ def create_app():
 
     def inject_backend_url():
         """Get the backend URL based on the current request, works dynamically in all environments."""
+        if DEPLOYMENT_ENV == "docker":
+            return ""
+
         proto = request.headers.get('X-Forwarded-Proto', request.scheme)
         host = request.headers.get('X-Forwarded-Host', request.host)
         print(f"Resolved URL - Proto: {proto}, Host: {host}")
@@ -259,7 +270,7 @@ def setup_logging(app):
     Set up logging to a file, creating the log file if it doesn't exist.
     Logs will rotate when they reach a certain size.
     """
-    if IS_BEANSTALK:
+    if IS_BEANSTALK or DEPLOYMENT_ENV == "docker":
         app.logger.setLevel(logging.INFO)
         return
 
