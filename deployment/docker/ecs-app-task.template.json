@@ -1,0 +1,49 @@
+{
+  "family": "grocerymate-docker-app",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/GroceryMate-Docker-ExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "app",
+      "image": "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/grocerymate-docker:2.1",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 5000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "DEPLOYMENT_ENV",
+          "value": "docker"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "POSTGRES_URI",
+          "valueFrom": "${APP_SECRET_ARN}:POSTGRES_URI::"
+        },
+        {
+          "name": "JWT_SECRET_KEY",
+          "valueFrom": "${APP_SECRET_ARN}:JWT_SECRET_KEY::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/grocerymate-docker",
+          "awslogs-region": "${AWS_REGION}",
+          "awslogs-stream-prefix": "app"
+        }
+      }
+    }
+  ]
+}
